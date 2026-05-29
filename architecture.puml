@@ -1,0 +1,32 @@
+@startuml
+title Архитектура приложения "Анализ доходов и расходов"
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Пользователь" as User
+
+node "Браузер" as Browser {
+  component "UI (Streamlit)\napp.py" as UI
+}
+
+package "Логика приложения" {
+  component "Слой БД\nSQLite + CRUD\n(db.py)" as DB
+  component "Аналитика\nстатистики/агрегации\n(analytics.py)" as AN
+  component "Отчёты\nTXT/PDF\n(reports.py)" as RP
+}
+
+database "Локальная БД\nfinance.sqlite3" as SQLite
+
+User --> Browser : ввод данных\nвыбор периода
+UI --> DB : add/update/delete/list
+DB --> SQLite : SQL
+
+UI --> AN : расчёты\nна DataFrame
+UI --> RP : build_report()\nexport_txt/pdf
+
+RP --> AN : compute_stats()\naggregations
+
+UI --> User : диаграммы\nтаблица\nэкспорт отчёта
+
+@enduml
